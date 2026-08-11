@@ -1,19 +1,32 @@
-const S={whatsapp:"93780018250",email:"",socials:{facebook:["Facebook","f","https://facebook.com/"],whatsapp:["WhatsApp","◉","https://wa.me/93780018250"],instagram:["Instagram","◎","https://instagram.com/"],youtube:["YouTube","▶","https://youtube.com/"],tiktok:["TikTok","♪","https://tiktok.com/"],telegram:["Telegram","✈","https://t.me/"]}};
-const defaults=[["عطر مردانه جذاب","2400","2800","4.8","perfume","🌹","رایحه شیک و ماندگار"],["کرم مرطوب‌کننده پوست","2800","3500","4.7","skin","🧴","مناسب مراقبت و رطوبت‌رسانی پوست"],["رژ لب حرفه‌ای","1800","2100","4.9","beauty","💄","رنگ زیبا برای آرایش روزانه"],["شامپو تقویت مو","1700","2000","4.6","hair","🫧","برای مراقبت و شادابی مو"]];
-function ps(){let x=JSON.parse(localStorage.simsariProducts||"null");if(!x){x=defaults.map((a,i)=>({id:"p"+i,name:a[0],price:a[1],old:a[2],rating:a[3],cat:a[4],icon:a[5],desc:a[6],image:""}));localStorage.simsariProducts=JSON.stringify(x)}return x}
-function save(x){localStorage.simsariProducts=JSON.stringify(x)}
-function img(p){return p.image||"data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500"><rect width="100%" height="100%" fill="#171214"/><text x="50%" y="48%" fill="#e9b84f" font-size="45" text-anchor="middle">سیمساری</text><text x="50%" y="60%" fill="#aaa" font-size="24" text-anchor="middle">${p.icon||"محصول"}</text></svg>`)}
-function money(v){return new Intl.NumberFormat("fa-AF").format(+v||0)}
-function render(){let grid=document.querySelector("#productsGrid");if(!grid)return;grid.innerHTML=ps().map(p=>`<article class=card><span class=badge>پیشنهاد ویژه</span><img src="${img(p)}"><div class=body><h3>${p.name}</h3><div class=rating>★★★★★ (${p.rating})</div><p class=desc>${p.desc}</p><div class=price>${money(p.price)} افغانی <del style="font-size:12px;color:#666">${money(p.old)}</del></div><div class=actions><button onclick="add('${p.id}')">🛒 سبد خرید</button><button class=buy onclick="order('${p.id}')">سفارش آنلاین</button></div></div></article>`).join("")}
-function order(id){let p=ps().find(x=>x.id==id);location.href="https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent("سلام، می‌خواهم این محصول را سفارش بدهم:
-"+p.name+"
-قیمت: "+money(p.price)+" افغانی")}
-let cart=JSON.parse(localStorage.simsariCart||"[]");function add(id){cart.push(id);localStorage.simsariCart=JSON.stringify(cart);document.querySelector("#count").textContent=cart.length;toast("به سبد سفارش اضافه شد.")}
-function toast(t){let x=document.createElement("div");x.className="toast";x.textContent=t;document.body.append(x);setTimeout(()=>x.remove(),2500)}
-const cats=[["beauty","💄","آرایشی و زیبایی"],["skin","🧴","مراقبت پوست"],["hair","🫧","مراقبت مو"],["hygiene","🧼","لوازم بهداشتی"],["perfume","🌹","عطر و ادکلن"]];
-document.addEventListener("DOMContentLoaded",()=>{render();document.querySelector("#count").textContent=cart.length;document.querySelector("#cats").innerHTML=cats.map(c=>`<div class=cat onclick="location.hash='products';render()"><i>${c[1]}</i><h3>${c[2]}</h3><p>مشاهده محصولات</p></div>`).join("");let sg=document.querySelector("#socialGrid");sg.innerHTML=Object.entries(S.socials).map(([k,s])=>`<div class=social-card><div class=social-icon>${s[1]}</div><h3>${s[0]}</h3><p>صفحه رسمی ${s[0]} سیمساری</p><a href="${s[2]}" target=_blank>ورود به صفحه ↗</a></div>`).join("");
-document.querySelector("#email").href=S.email?"mailto:"+S.email:"#";document.querySelector("#email").textContent=S.email||"ایمیل سایت";
-document.querySelector("#menu").onclick=()=>document.querySelector("#drawer").classList.add("open");document.querySelector("#close").onclick=()=>document.querySelector("#drawer").classList.remove("open");document.querySelectorAll("#drawer a").forEach(a=>a.onclick=()=>document.querySelector("#drawer").classList.remove("open"));
-document.querySelector("#search").onclick=()=>document.querySelector("#modal").classList.add("show");document.querySelector("#modalClose").onclick=()=>document.querySelector("#modal").classList.remove("show");document.querySelector("#q").oninput=e=>{let q=e.target.value.toLowerCase();document.querySelector("#results").innerHTML=ps().filter(p=>p.name.toLowerCase().includes(q)).map(p=>`<div class=result>${p.name} — ${money(p.price)} افغانی <button onclick="order('${p.id}')">سفارش</button></div>`).join("")};
-document.querySelector("#complaint").onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),a=JSON.parse(localStorage.simsariComplaints||"[]");a.unshift({...d,date:new Date().toLocaleString()});localStorage.simsariComplaints=JSON.stringify(a);e.target.reset();toast("پیام شما ثبت شد. از مدیریت سایت قابل مشاهده است.")};
-document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{localStorage.simsariLang=b.dataset.lang;location.href=b.dataset.lang==="en"?"english.html":b.dataset.lang==="ps"?"pashto.html":"index.html"})});
+const DEFAULT_PRODUCTS=[
+{id:1,name:"عطر مردانه جذاب",category:"عطر و ادکلن",price:"۲۴۰۰ افغانی",oldPrice:"۲۸۰۰",rating:"4.8",icon:"🧴",desc:"رایحه شیک و ماندگار برای استفاده روزانه."},
+{id:2,name:"کرم مرطوب‌کننده پوست",category:"مراقبت پوست",price:"۲۸۰۰ افغانی",oldPrice:"۳۲۰۰",rating:"4.7",icon:"🫙",desc:"مراقبت روزانه برای پوست نرم و شاداب."},
+{id:3,name:"رژ لب حرفه‌ای",category:"آرایشی و زیبایی",price:"۱۸۰۰ افغانی",oldPrice:"۲۰۰۰",rating:"4.9",icon:"💄",desc:"رنگ زیبا با ظاهر حرفه‌ای و ماندگار."},
+{id:4,name:"شامپو تقویت مو",category:"مراقبت مو",price:"۱۶۰۰ افغانی",oldPrice:"۱۸۰۰",rating:"4.6",icon:"🧴",desc:"برای مراقبت و شادابی روزانه مو."}
+];
+const KEY="simsarysadat_products_v2";
+function getProducts(){try{return JSON.parse(localStorage.getItem(KEY))||DEFAULT_PRODUCTS}catch(e){return DEFAULT_PRODUCTS}}
+function saveProducts(p){localStorage.setItem(KEY,JSON.stringify(p))}
+function renderProducts(filter="همه"){
+ const grid=document.getElementById("productGrid"); if(!grid)return;
+ const ps=getProducts().filter(p=>filter==="همه"||p.category===filter);
+ grid.innerHTML=ps.length?ps.map(p=>`<article class="product-card">
+ <div class="product-img">${p.image?`<img src="${p.image}" alt="${p.name}">`:`${p.icon||"✦"}`}</div>
+ <div class="product-info"><span class="tag">${p.category||"محصول"}</span><h3>${p.name}</h3><p>${p.desc||""}</p>
+ <div class="stars">★★★★★ <span>(${p.rating||"5.0"})</span></div><div class="price">${p.price}</div>
+ <button class="order-btn" onclick="orderProduct('${String(p.name).replaceAll("'","\\'")}')">🛒 سفارش آنلاین</button></div></article>`).join(""):`<div class="empty">محصولی در این دسته موجود نیست.</div>`;
+}
+function orderProduct(name){const phone="93780018250";const msg=encodeURIComponent(`سلام، از وبسایت سیمساری برای سفارش «${name}» تماس گرفتم.`);window.location.href=`https://wa.me/${phone}?text=${msg}`}
+document.addEventListener("DOMContentLoaded",()=>{
+ renderProducts();
+ const menu=document.getElementById("mobileMenu"),btn=document.getElementById("menuBtn");btn?.addEventListener("click",()=>menu.classList.toggle("open"));
+ const lb=document.getElementById("langBtn"),lm=document.getElementById("langMenu");lb?.addEventListener("click",()=>lm.classList.toggle("open"));
+ document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderProducts(b.dataset.filter)}));
+ document.querySelectorAll(".category-grid a").forEach(a=>a.addEventListener("click",()=>{const f=a.dataset.cat;setTimeout(()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===f));renderProducts(f)},50)}));
+ const form=document.getElementById("complaintForm");form?.addEventListener("submit",e=>{
+  e.preventDefault();const n=document.getElementById("customerName").value,p=document.getElementById("customerPhone").value,t=document.getElementById("messageType").value,m=document.getElementById("messageText").value;
+  const text=encodeURIComponent(`پیام جدید از سایت سیمساری%0Aنام: ${n}%0Aشماره: ${p}%0Aنوع: ${t}%0Aپیام: ${m}`);
+  document.getElementById("formStatus").textContent="پیام آماده ارسال است؛ برای ارسال مستقیم روی WhatsApp کلیک کنید.";
+  const a=document.createElement("a");a.href=`https://wa.me/93780018250?text=${text}`;a.target="_blank";a.className="btn primary";a.textContent="ارسال در WhatsApp";form.appendChild(a);
+ });
+});
